@@ -21,7 +21,8 @@ FAN2 = {"mode": "fan", "fan": 2}
 C26F2 = {"mode": "cool", "temperature": 26, "fan": 2}
 C26F3 = {"mode": "cool", "temperature": 26, "fan": 3}
 DRY = {"mode": "dry", "temperature": 24, "fan": 2}
-HEAT = {"mode": "heat", "temperature": 22, "fan": 2}
+HEAT22 = {"mode": "heat", "temperature": 22, "fan": 2}
+HEAT = HEAT22
 HEAT23 = {"mode": "heat", "temperature": 23, "fan": 2}
 HEAT24 = {"mode": "heat", "temperature": 24, "fan": 2}
 HEAT25 = {"mode": "heat", "temperature": 25, "fan": 2}
@@ -34,9 +35,9 @@ SUMMER = {
 }
 # 冬: T>cool なら冷房、T>off_above なら off、T<heat_on なら暖房、fan_below があれば heat_on〜fan_below は送風、残りは前回維持
 WINTER = {
-    "冬ゆるめ": {"heat_on": 24.0, "heat": HEAT23, "fan_below": 25.0, "off_above": 25.5, "cool": [(28.0, "COOL2", C26F2)]},
-    "冬標準":   {"heat_on": 25.0, "heat": HEAT25, "off_above": 26.0, "cool": [(27.5, "COOL2", C26F2)]},
-    "冬厳しめ": {"heat_on": 25.5, "heat": HEAT25, "off_above": 26.5, "cool": [(28.0, "COOL2", C26F2)]},
+    "冬ゆるめ": {"heat_on": 22.0, "heat": HEAT22, "off_above": 24.0, "cool": [(28.0, "COOL2", C26F2)]},
+    "冬標準":   {"heat_on": 24.0, "heat": HEAT23, "fan_below": 25.0, "off_above": 25.5, "cool": [(28.0, "COOL2", C26F2)]},
+    "冬厳しめ": {"heat_on": 25.0, "heat": HEAT25, "off_above": 26.0, "cool": [(27.5, "COOL2", C26F2)]},
 }
 RULES = {
     **SUMMER,
