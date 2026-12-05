@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""acctl.py の暖房クールダウン判定テスト。実行: venv/bin/python test_acctl.py"""
+"""acctl.py の冬ルールと暖房クールダウン判定テスト。実行: venv/bin/python test_acctl.py"""
 from datetime import datetime, timedelta
 
-from acctl import HEAT23, OFF, apply_heat_cooldown, decide
+from acctl import C26F2, FAN2, HEAT22, HEAT23, OFF, apply_heat_cooldown, decide
 
 
-def row(t, current, state="COLD", target="", action="SKIP", result="", rule="冬ゆるめ"):
+def row(t, current, state="COLD", target="", action="SKIP", result="", rule="冬標準"):
     return {
         "time": t.isoformat(timespec="seconds"),
         "rule": rule,
@@ -25,11 +25,42 @@ def plan(rule, T, H, t, rows, current):
     return apply_heat_cooldown(rows, t, current, S, body)
 
 
-def main():
-    t = datetime(2026, 11, 25, 15, 0, 0)
+def test_winter_decide():
+    day = datetime(2026, 12, 5, 15, 0, 0)
+    night = datetime(2026, 12, 5, 2, 0, 0)
+    H = 47.0
+
+    # 新しい冬ゆるめ: 22℃未満で暖房22℃、22.0〜24.0は前回維持（夜間はオフ）、>24.0オフ、>28.0冷房
     rule = "冬ゆるめ"
+    S, body = decide(rule, 21.9, H, day)
+    assert S == "COLD" and body == HEAT22, (S, body)
+    for T in (22.0, 23.0, 24.0):
+        S, body = decide(rule, T, H, day)
+        assert S == "HOLD" and body is None, (T, S, body)
+        S, body = decide(rule, T, H, night)
+        assert S == "OFF" and body == OFF, (T, S, body)
+    S, body = decide(rule, 24.1, H, day)
+    assert S == "OFF" and body == OFF, (S, body)
+    S, body = decide(rule, 28.1, H, day)
+    assert S == "COOL2" and body == C26F2, (S, body)
+
+    # 冬標準は旧冬ゆるめ。24.0〜25.0 は送風（夜間も可）
+    rule = "冬標準"
+    S, body = decide(rule, 24.0, H, day)
+    assert S == "FAN" and body == FAN2, (S, body)
+    S, body = decide(rule, 24.9, H, day)
+    assert S == "FAN" and body == FAN2, (S, body)
+    S, body = decide(rule, 24.4, H, night)
+    assert S == "FAN" and body == FAN2, (S, body)
+    S, body = decide(rule, 25.0, H, day)
+    assert S == "HOLD" and body is None, (S, body)
+
+
+def test_heat_cooldown():
+    t = datetime(2026, 11, 25, 15, 0, 0)
+    # 旧冬ゆるめと同じ帯を使う冬標準。22℃は暖房、24.4℃は送風、25.2℃は前回維持
+    rule = "冬標準"
     heat, off, fan = "heat/23/2", "off", "fan/2"
-    # 昼間・低湿度。22℃ は暖房、24.4℃ は送風
 
     # 1. 59分暖房 → 通常どおり暖房
     start59 = t - timedelta(minutes=59)
@@ -82,7 +113,7 @@ def main():
         row(t - timedelta(minutes=5), fan, "FAN"),
     ]
     S, body = plan(rule, 24.4, 47.0, t, rows_fan, fan)
-    assert S == "FAN" and body == {"mode": "fan", "fan": 2}, (S, body)
+    assert S == "FAN" and body == FAN2, (S, body)
 
     # 暖房が途中で切れていれば、新しい短い連続はクールダウンしない
     rows_break = [
@@ -94,6 +125,10 @@ def main():
     S, body = plan(rule, 22.0, 47.0, t, rows_break, heat)
     assert S == "COLD" and body == HEAT23, (S, body)
 
+
+def main():
+    test_winter_decide()
+    test_heat_cooldown()
     print("ok")
 
 
