@@ -2,7 +2,7 @@
 """acctl.py の冬ルールと暖房クールダウン判定テスト。実行: venv/bin/python test_acctl.py"""
 from datetime import datetime, timedelta
 
-from acctl import C26F2, FAN2, HEAT22, HEAT23, OFF, apply_heat_cooldown, decide
+from acctl import C26F2, FAN2, HEAT22, HEAT25, OFF, apply_heat_cooldown, decide
 
 
 def row(t, current, state="COLD", target="", action="SKIP", result="", rule="冬標準"):
@@ -46,6 +46,10 @@ def test_winter_decide():
 
     # 冬標準は旧冬ゆるめ。24.0〜25.0 は送風（夜間も可）
     rule = "冬標準"
+    S, body = decide(rule, 23.9, H, day)
+    assert S == "COLD" and body == HEAT25, (S, body)
+    S, body = decide(rule, 23.9, H, night)
+    assert S == "OFF" and body == OFF, (S, body)
     S, body = decide(rule, 24.0, H, day)
     assert S == "FAN" and body == FAN2, (S, body)
     S, body = decide(rule, 24.9, H, day)
@@ -60,7 +64,7 @@ def test_heat_cooldown():
     t = datetime(2026, 11, 25, 15, 0, 0)
     # 旧冬ゆるめと同じ帯を使う冬標準。22℃は暖房、24.4℃は送風、25.2℃は前回維持
     rule = "冬標準"
-    heat, off, fan = "heat/23/2", "off", "fan/2"
+    heat, off, fan = "heat/25/2", "off", "fan/2"
 
     # 1. 59分暖房 → 通常どおり暖房
     start59 = t - timedelta(minutes=59)
@@ -71,7 +75,7 @@ def test_heat_cooldown():
         row(t - timedelta(minutes=5), heat, "COLD"),
     ]
     S, body = plan(rule, 22.0, 47.0, t, rows59, heat)
-    assert S == "COLD" and body == HEAT23, (S, body)
+    assert S == "COLD" and body == HEAT25, (S, body)
 
     # 2. 61分暖房 → COOLDOWN でオフ（HOLD 帯の温度でも優先）
     start61 = t - timedelta(minutes=61)
@@ -105,7 +109,7 @@ def test_heat_cooldown():
         row(t - timedelta(minutes=6), off, "COOLDOWN", off, "SKIP", ""),
     ]
     S, body = plan(rule, 22.0, 47.0, t, rows_cd11, off)
-    assert S == "COLD" and body == HEAT23, (S, body)
+    assert S == "COLD" and body == HEAT25, (S, body)
 
     # 5. 暖房していない（送風の連続）→ 通常どおり送風
     rows_fan = [
@@ -123,7 +127,7 @@ def test_heat_cooldown():
         row(t - timedelta(minutes=5), heat, "COLD"),
     ]
     S, body = plan(rule, 22.0, 47.0, t, rows_break, heat)
-    assert S == "COLD" and body == HEAT23, (S, body)
+    assert S == "COLD" and body == HEAT25, (S, body)
 
 
 def main():
