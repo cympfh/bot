@@ -26,6 +26,8 @@ HEAT = HEAT22
 HEAT23 = {"mode": "heat", "temperature": 23, "fan": 2}
 HEAT24 = {"mode": "heat", "temperature": 24, "fan": 2}
 HEAT25 = {"mode": "heat", "temperature": 25, "fan": 2}
+HEAT26 = {"mode": "heat", "temperature": 26, "fan": 2}
+HEAT27F3 = {"mode": "heat", "temperature": 27, "fan": 3}
 
 # 夏: (閾値表: T>x なら設定, 上から), off閾値(T<=x)。T<24.5 は共通で heat22 風2
 SUMMER = {
@@ -37,7 +39,8 @@ SUMMER = {
 WINTER = {
     "冬ゆるめ": {"heat_on": 22.0, "heat": HEAT22, "off_above": 24.0, "cool": [(28.0, "COOL2", C26F2)]},
     "冬標準":   {"heat_on": 24.0, "heat": HEAT25, "fan_below": 25.0, "off_above": 25.5, "cool": [(28.0, "COOL2", C26F2)]},
-    "冬厳しめ": {"heat_on": 25.0, "heat": HEAT25, "off_above": 26.0, "cool": [(27.5, "COOL2", C26F2)]},
+    # 冬厳しめは2段階暖房: strong_below 未満は strong（27℃ 風3）、strong_below〜heat_on 未満は heat（26℃ 風2）
+    "冬厳しめ": {"heat_on": 25.0, "heat": HEAT26, "strong_below": 23.5, "strong": HEAT27F3, "off_above": 26.0, "cool": [(28.0, "COOL2", C26F2)]},
 }
 RULES = {
     **SUMMER,
@@ -84,6 +87,8 @@ def decide(rule, T, H, t=None):
             # 睡眠中(1:00〜10:00 JST)は暖房禁止。HOLD帯で暖房が残るのも防ぐ
             return "OFF", OFF
         if T < w["heat_on"]:
+            if "strong_below" in w and T < w["strong_below"]:
+                return "COLD2", w["strong"]
             return "COLD", w["heat"]
         return "HOLD", None
     if T < 24.5:
