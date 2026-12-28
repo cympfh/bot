@@ -2,7 +2,7 @@
 """acctl.py の冬ルールと暖房クールダウン判定テスト。実行: venv/bin/python test_acctl.py"""
 from datetime import datetime, timedelta
 
-from acctl import C26F2, FAN2, HEAT22, HEAT25, HEAT26, HEAT27, OFF, apply_heat_cooldown, decide
+from acctl import C26F2, FAN2, HEAT22, HEAT25, HEAT27, HEAT29, OFF, apply_heat_cooldown, decide
 
 
 def row(t, current, state="COLD", target="", action="SKIP", result="", rule="冬標準"):
@@ -136,14 +136,14 @@ def test_winter_strict_decide():
     H = 47.0
     rule = "冬厳しめ"
 
-    # 23.5℃未満は強い暖房 27℃ 風2（COLD2）
+    # 23.5℃未満は強い暖房 29℃ 風2（COLD2）
     for T in (22.8, 23.4):
         S, body = decide(rule, T, H, day)
-        assert S == "COLD2" and body == HEAT27, (T, S, body)
-    # 23.5〜25.0℃未満は 26℃ 風2（COLD）
+        assert S == "COLD2" and body == HEAT29, (T, S, body)
+    # 23.5〜25.0℃未満は 27℃ 風2（COLD）
     for T in (23.5, 24.9):
         S, body = decide(rule, T, H, day)
-        assert S == "COLD" and body == HEAT26, (T, S, body)
+        assert S == "COLD" and body == HEAT27, (T, S, body)
     # 25.0〜26.0℃は前回維持、夜間はオフ
     for T in (25.0, 25.5, 26.0):
         S, body = decide(rule, T, H, day)
@@ -170,8 +170,8 @@ def test_winter_strict_decide():
 def test_winter_strict_heat_streak():
     t = datetime(2026, 12, 27, 15, 0, 0)
     rule = "冬厳しめ"
-    strong, steady, off = "heat/27/2", "heat/26/2", "off"
-    # 27℃ 風2 で始まり、途中で 26℃ 風2 に切り替わっても連続暖房として数える
+    strong, steady, off = "heat/29/2", "heat/27/2", "off"
+    # 29℃ 風2 で始まり、途中で 27℃ 風2 に切り替わっても連続暖房として数える
     start = t - timedelta(minutes=61)
     rows = [
         row(start - timedelta(minutes=5), off, "OFF", rule=rule),
@@ -182,7 +182,7 @@ def test_winter_strict_heat_streak():
     ]
     S, body = plan(rule, 24.0, 47.0, t, rows, steady)
     assert S == "COOLDOWN" and body == OFF, (S, body)
-    # 逆向き（26℃ → 27℃）でも同じ
+    # 逆向き（27℃ → 29℃）でも同じ
     rows_rev = [
         row(start - timedelta(minutes=5), off, "OFF", rule=rule),
         row(start, off, "COLD", steady, "POST", "success", rule=rule),
@@ -199,7 +199,7 @@ def test_winter_strict_heat_streak():
         row(t - timedelta(minutes=5), strong, "COLD2", rule=rule),
     ]
     S, body = plan(rule, 23.4, 47.0, t, rows59, strong)
-    assert S == "COLD2" and body == HEAT27, (S, body)
+    assert S == "COLD2" and body == HEAT29, (S, body)
 
 
 def main():
