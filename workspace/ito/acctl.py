@@ -26,8 +26,8 @@ HEAT = HEAT22
 HEAT23 = {"mode": "heat", "temperature": 23, "fan": 2}
 HEAT24 = {"mode": "heat", "temperature": 24, "fan": 2}
 HEAT25 = {"mode": "heat", "temperature": 25, "fan": 2}
-HEAT26 = {"mode": "heat", "temperature": 26, "fan": 2}
 HEAT27 = {"mode": "heat", "temperature": 27, "fan": 2}
+HEAT29 = {"mode": "heat", "temperature": 29, "fan": 2}
 
 # 夏: (閾値表: T>x なら設定, 上から), off閾値(T<=x)。T<24.5 は共通で heat22 風2
 SUMMER = {
@@ -39,8 +39,8 @@ SUMMER = {
 WINTER = {
     "冬ゆるめ": {"heat_on": 22.0, "heat": HEAT22, "off_above": 24.0, "cool": [(28.0, "COOL2", C26F2)]},
     "冬標準":   {"heat_on": 24.0, "heat": HEAT25, "fan_below": 25.0, "off_above": 25.5, "cool": [(28.0, "COOL2", C26F2)]},
-    # 冬厳しめは2段階暖房: strong_below 未満は strong（27℃ 風2）、strong_below〜heat_on 未満は heat（26℃ 風2）
-    "冬厳しめ": {"heat_on": 25.0, "heat": HEAT26, "strong_below": 23.5, "strong": HEAT27, "off_above": 26.0, "cool": [(28.0, "COOL2", C26F2)]},
+    # 冬厳しめは2段階暖房: strong_below 未満は strong（29℃ 風2）、strong_below〜heat_on 未満は heat（27℃ 風2）
+    "冬厳しめ": {"heat_on": 25.0, "heat": HEAT27, "strong_below": 23.5, "strong": HEAT29, "off_above": 26.0, "cool": [(28.0, "COOL2", C26F2)]},
 }
 RULES = {
     **SUMMER,
